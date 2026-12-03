@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BOYS — Daily Discipline Tracker | RISC2K27.2BD.NET</title>
+  <link rel="canonical" href="https://risc2k27.2bd.net/" />
+  <meta property="og:title" content="THE BOYS — Daily Discipline Tracker" />
+  <meta property="og:description" content="Allah Is Watching You. Daily accountability check-in & live leaderboard for the boys." />
+  <meta property="og:url" content="https://risc2k27.2bd.net/" />
+  <style>
+    :root {
+      --bg-main: #05080f;
+      --bg-card: #0b1220;
+      --bg-card-2: #0f192d;
+      --border-blue: rgba(0, 140, 255, 0.28);
+      --border-glow: rgba(0, 212, 255, 0.55);
+      --blue-primary: #0077ff;
+      --blue-bright: #00d4ff;
+      --text-main: #f0f6ff;
+      --text-muted: #8ea4c8;
+      --danger: #ff3b5c;
+      --danger-bg: rgba(255, 59, 92, 0.14);
+      --success: #00e5a8;
+      --success-bg: rgba(0, 229, 168, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0b1933 0%, var(--bg-main) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* Sticky Top Accountability Banner on Every Screen */
+    .allah-banner {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(90deg, #030711, #071b3a, #030711);
+      border-bottom: 1px solid var(--border-glow);
+      padding: 10px 16px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 119, 255, 0.25);
+    }
+
+    .allah-banner span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      font-size: 0.92rem;
+      color: var(--blue-bright);
+      text-shadow: 0 0 12px rgba(0, 212, 255, 0.55);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #ffffff, var(--blue-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .domain-pill {
+      background: rgba(0, 119, 255, 0.16);
+      border: 1px solid var(--border-blue);
+      color: var(--blue-bright);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    .sync-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(0, 229, 168, 0.35);
+    }
+
+    .sync-pill.offline {
+      background: var(--danger-bg);
+      color: #ff758f;
+      border-color: rgba(255, 59, 92, 0.4);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-outline {
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      border: 1px solid var(--border-blue);
+      padding: 9px 13px;
+      font-size: 0.82rem;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.25);
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-blue);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--blue-bright);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-blue);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-radius: 8px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--blue-primary), #0055cc);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 119, 255, 0.4);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-blue);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Member Chips */
+    .chips-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-blue);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .chip.selected {
+      background: rgba(0, 119, 255, 0.25);
+      border-color: var(--blue-bright);
+      color: var(--blue-bright);
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.25);
+    }
+
+    .chip.done-today {
+      opacity: 0.72;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-blue);
+      background: #060b16;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.16);
+    }
+
+    /* Question Box */
+    .question-box {
+      background: linear-gradient(180deg, #0c182e 0%, #081020 100%);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .question-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-no {
+      background: linear-gradient(135deg, #0077ff, #00b4ff);
+      color: #fff;
+      padding: 16px 12px;
+      font-size: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 119, 255, 0.4);
+    }
+
+    .btn-no span,
+    .btn-yes span {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
+
+    .btn-yes {
+      background: #141a29;
+      border: 1px solid rgba(255, 59, 92, 0.45);
+      color: #ff6b84;
+      padding: 16px 12px;
+      font-size: 1rem;
+      border-radius: 12px;
+    }
+
+    .btn-yes:hover {
+      background: rgba(255, 59, 92, 0.12);
+    }
+
+    /* Feedback */
+    .feedback-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-success {
+      background: rgba(0, 119, 255, 0.16);
+      border: 1px solid var(--blue-bright);
+      color: #d8f3ff;
+    }
+
+    .feedback-warn {
+      background: var(--danger-bg);
+      border: 1px solid rgba(255, 59, 92, 0.5);
+      color: #ffd6de;
+    }
+
+    .btn-undo {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Leaderboard */
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lb-item {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-blue);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+
+    .lb-item.rank-1 {
+      border-color: var(--blue-bright);
+      background: linear-gradient(90deg, rgba(0, 119, 255, 0.2), var(--bg-card-2));
+      box-shadow: 0 0 18px rgba(0, 119, 255, 0.2);
+    }
+
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      background: #081020;
+      border: 1px solid var(--border-blue);
+      color: var(--blue-bright);
+    }
+
+    .rank-1 .rank-badge {
+      background: var(--blue-primary);
+      color: #fff;
+      border-color: var(--blue-bright);
+    }
+
+    .lb-name {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .lb-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .lb-right {
+      text-align: right;
+    }
+
+    .lb-points {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--blue-bright);
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 3px;
+    }
+
+    .pill-clean {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .pill-reset {
+      background: var(--danger-bg);
+      color: #ff758f;
+    }
+
+    .pill-pending {
+      background: rgba(142, 164, 200, 0.14);
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: #060b16;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-primary), var(--blue-bright));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Modal / Control Panel */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 12, 0.88);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal-reminder {
+      background: rgba(0, 119, 255, 0.14);
+      border: 1px solid var(--border-blue);
+      color: var(--blue-bright);
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      padding: 7px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-blue);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .admin-controls {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      border-radius: 7px;
+      background: #0b162b;
+      color: var(--blue-bright);
+      border: 1px solid var(--border-blue);
+    }
+
+    .btn-mini.danger {
+      color: #ff6b84;
+      border-color: rgba(255, 59, 92, 0.4);
+    }
+
+    .admin-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    footer strong {
+      color: var(--blue-bright);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Reminder Banner Visible Across All Views -->
+  <div class="allah-banner">
+    <span>👁️ Allah Is Watching You</span>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>THE BOYS — DISCIPLINE BOARD</h1>
+        <div class="brand-meta">
+          <span class="domain-pill">RISC2K27.2BD.NET</span>
+          <span class="sync-pill" id="syncStatus">Syncing...</span>
+          <span id="todayDateLabel"></span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" id="refreshBtn" title="Refresh from database">↻ Sync</button>
+        <button class="btn-outline" id="shareBtn" title="Copy site link">🔗 Share</button>
+        <button class="btn-outline" id="openControlBtn">⚙️ Control</button>
+      </div>
+    </header>
+
+    <!-- Summary Bar -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Total Boys</div>
+        <div class="stat-value" id="statBoys">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Checked Today</div>
+        <div class="stat-value" id="statChecked">0/0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">#1 Leader</div>
+        <div class="stat-value" id="statLeader">—</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="checkin">✅ Daily Check-In</button>
+      <button class="tab-btn" data-tab="leaderboard">🏆 Leaderboard</button>
+    </div>
+
+    <!-- TAB 1: DAILY CHECK-IN -->
+    <section id="tab-checkin">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Enter Your Name & Check In</div>
+          <button class="btn-outline" id="toggleWordBtn" style="padding:5px 10px;font-size:0.74rem;">Label: Direct</button>
+        </div>
+
+        <span class="chips-label">Tap your name or type a new name below:</span>
+        <div class="chips-wrap" id="memberChips"></div>
+
+        <div class="input-group">
+          <input type="text" id="nameInput" placeholder="Enter your name (e.g., Fahim, Rakib, Tanvir)..." maxlength="26" />
+        </div>
+
+        <div class="question-box">
+          <div class="question-text" id="questionText">Did you fap today?</div>
+          <div class="question-sub">Be honest with yourself — Allah Is Watching You.</div>
+
+          <div class="answer-grid">
+            <button class="btn-no" id="btnNo">
+              NO
+              <span>+1 Point & +1 Streak</span>
+            </button>
+            <button class="btn-yes" id="btnYes">
+              YES
+              <span>0 Points & Streak Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="feedbackBox">
+          <span id="feedbackText"></span>
+          <button class="btn-undo" id="undoBtn">Undo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEADERBOARD -->
+    <section id="tab-leaderboard">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏆 Live Points & Streak Board</div>
+          <span style="font-size:0.78rem;color:var(--text-muted);">Ranked by Points</span>
+        </div>
+        <div class="lb-list" id="leaderboardList"></div>
+      </div>
+    </section>
+
+    <footer>
+      <div><strong>Allah Is Watching You</strong> • Stay strong, control your nafs.</div>
+      <div style="margin-top:4px;">Live at <strong>risc2k27.2bd.net</strong></div>
+    </footer>
+  </div>
+
+  <!-- CONTROL / ADMIN MODAL -->
+  <div class="modal-backdrop" id="controlModal">
+    <div class="modal">
+      <div class="modal-reminder">👁️ Allah Is Watching You — Admin Control</div>
+
+      <div class="card-header">
+        <div class="card-title">Control Panel</div>
+        <button class="btn-outline" id="closeControlBtn" style="padding:6px 11px;">✕ Close</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="pinGate">
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:10px;">
+          Enter Control PIN to manage members, points, or resets (Default PIN: <strong>1234</strong>):
+        </p>
+        <div style="display:flex;gap:8px;">
+          <input type="password" id="pinInput" placeholder="Enter PIN..." maxlength="12" />
+          <button class="btn-no" id="unlockBtn" style="padding:0 18px;font-size:0.9rem;">Unlock</button>
+        </div>
+        <p id="pinError" style="color:#ff6b84;font-size:0.8rem;margin-top:8px;display:none;">Wrong PIN. Try again.</p>
+      </div>
+
+      <!-- Admin Content -->
+      <div id="adminBody" class="hidden">
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input type="text" id="newMemberInput" placeholder="Add new boy's name..." maxlength="26" />
+          <button class="btn-no" id="addMemberBtn" style="padding:0 16px;font-size:0.86rem;white-space:nowrap;">+ Add</button>
+        </div>
+
+        <div id="adminMemberList"></div>
+
+        <div class="admin-actions-grid">
+          <button class="btn-outline" id="resetTodayBtn">🔄 Reset Today's Checks</button>
+          <button class="btn-outline" id="changePinBtn">🔑 Change PIN</button>
+          <button class="btn-outline" id="exportBtn">📤 Export Backup</button>
+          <button class="btn-outline" id="importBtn">📥 Import Backup</button>
+        </div>
+
+        <button class="btn-yes" id="resetAllBtn" style="width:100%;margin-top:10px;padding:11px;font-size:0.85rem;">
+          ⚠️ Reset All Points & Streaks (New Season)
+        </button>
+        <input type="file" id="importFileInput" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Firebase Realtime Database REST endpoint (no SDK required)
+    const DB_REST_URL = "https://tracking-c46b5-default-rtdb.firebaseio.com/disciplineBoard.json";
+    const LOCAL_STORAGE_KEY = "risc2k27_boys_discipline_rest_v1";
+
+    const getTodayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    const defaultState = {
+      pin: "1234",
+      discreetLabel: false,
+      updatedAt: 0,
+      members: [
+        { id: "m1", name: "Fahim", points: 0, streak: 0, lastDate: null, lastAnswer: null },
+        { id: "m2", name: "Member 2", points: 0, streak: 0, lastDate: null, lastAnswer: null },
+        { id: "m3", name: "Member 3", points: 0, streak: 0, lastDate: null, lastAnswer: null }
+      ]
+    };
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return cloneDefault();
+        const parsed = JSON.parse(raw);
+        if (!Ar
